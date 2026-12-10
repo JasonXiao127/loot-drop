@@ -42,9 +42,10 @@
      * @returns {string}
      */
     const truncateText = (text, limit = 100) => {
-        if (!text) return '';
-        if (text.length <= limit) return text;
-        return text.substring(0, limit).trim() + '...';
+        const str = typeof text === 'string' ? text : String(text ?? '');
+        if (!str) return '';
+        if (str.length <= limit) return str;
+        return str.substring(0, limit).trim() + '...';
     };
 
     /**
@@ -137,7 +138,7 @@
             if (expiryDate) {
                 card.dataset.expiry = expiryDate;
             }
-            card.setAttribute('aria-label', `Claim ${title} on Epic Games Store. ${timeStatus.displayText}`);
+            card.setAttribute('aria-label', `Claim ${safeTitle} on Epic Games Store. ${timeStatus.displayText}`);
 
             card.innerHTML = `
                 <article class="game-card">
@@ -218,6 +219,7 @@
                 throw new Error(`HTTP network fault code: ${response.status}`);
             }
             const data = await response.json();
+            if (!Array.isArray(data)) throw new Error('games.json is not a list');
             
             // Render actual content payload
             renderGames(data);
